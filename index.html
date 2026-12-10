@@ -9,13 +9,8 @@
 <section id="result" class="panel hidden"><h2>🏁 จบภารกิจ!</h2><h3 id="winner"></h3><div class="scores" id="finalScores"></div><p class="muted">ทีมได้ 1 ธงต่อข้อ เมื่อสมาชิกคนแรกของทีมนั้นตอบถูก (สูงสุด 10 ธง/ทีม)</p></section><footer>ม.5–ม.6 · 3 ทีม · ทีมละไม่เกิน 30 คน · สูงสุด 90 คน · ใช้ได้ทั้ง Wi-Fi ส่วนตัวและสาธารณะ</footer></main><div id="toast"></div>
 <script>
 // Supabase Dashboard > Project Settings > API: ใช้ Project URL และ anon/public key เท่านั้น
-const SUPABASE_URL= 'https://xnvgjdbaottorhdugywx.supabase.co';
-const SUPABASE_ANON_KEY= 'sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW';
-const ready=
-  SUPABASE_URL.startsWith('https://xnvgjdbaottorhdugywx.supabase.co')&&
-  SUPABASE_ANON_KEY!=='sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW';
-const db=ready
-  ?supabase.createClient('https://xnvgjdbaottorhdugywx.supabase.co','sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW'):null;
+const SUPABASE_URL= 'https://xnvgjdbaottorhdugywx.supabase.co', SUPABASE_ANON_KEY= sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW;
+const ready=SUPABASE_URL.startsWith('https://xnvgjdbaottorhdugywx.supabase.co')&&SUPABASE_ANON_KEY!=='sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW';const db=ready?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const Q=[
 ['มีเพจปลอมเลียนแบบร้านค้าออนไลน์ หลอกให้ประชาชนโอนเงิน เข้าข่ายข้อใด?', ['นำเข้าข้อมูลปลอม/เท็จโดยทุจริตหรือหลอกลวง','หมิ่นประมาททั่วไป','ละเมิดสิทธินักแสดง','ใช้โปรแกรมคอมพิวเตอร์'],0,'มาตรา 14 (1) ครอบคลุมข้อมูลปลอมหรือเท็จที่ทำโดยทุจริตหรือหลอกลวงและน่าจะเกิดความเสียหายแก่ประชาชน',9],
 ['โพสต์ใส่ความเพื่อนบน Facebook จนเสียชื่อเสียง ควรพิจารณาความผิดหลักใด?', ['พ.ร.บ.คอมพิวเตอร์ มาตรา 14 (1) เสมอ','หมิ่นประมาทโดยการโฆษณา มาตรา 328','ละเมิดลิขสิทธิ์ มาตรา 30','ไม่มีความผิดเพราะอยู่บนโซเชียล'],1,'การใส่ความบุคคลไม่ใช่กรณีมาตรา 14 (1); โพสต์เผยแพร่ต่อสาธารณะอาจเป็นหมิ่นประมาทโดยการโฆษณา',9],
