@@ -8,10 +8,8 @@
 <section id="game" class="panel hidden"><div class="top"><div><b id="counter">ข้อ 1 / 10</b><div class="muted" id="source"></div></div><div class="timer" id="timer">10:00</div></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden"></div><h3>🏆 ตารางคะแนนสด</h3><div class="scores" id="gameScores"></div></section>
 <section id="result" class="panel hidden"><h2>🏁 จบภารกิจ!</h2><h3 id="winner"></h3><div class="scores" id="finalScores"></div><p class="muted">ทีมได้ 1 ธงต่อข้อ เมื่อสมาชิกคนแรกของทีมนั้นตอบถูก (สูงสุด 10 ธง/ทีม)</p></section><footer>ม.5–ม.6 · 3 ทีม · ทีมละไม่เกิน 30 คน · สูงสุด 90 คน · ใช้ได้ทั้ง Wi-Fi ส่วนตัวและสาธารณะ</footer></main><div id="toast"></div>
 <script>
-// Supabase Dashboard > Project Settings > API: ใช้ Project URL และ anon/public key เท่านั้น
-const SUPABASE_URL = 'https://xnvgjdbaottorhdugywx.supabase.co';
-// Supabase Publishable key (sb_publishable_) — public client key, not service_role.
-const SUPABASE_ANON_KEY = 'sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW';
+const SUPABASE_URL = 'https://prsvwxddhgrvlshrgznz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable__8ukmQ8wABhRxgC_ijga9Q_jD_6V5bI';
 const ready = SUPABASE_URL.startsWith('https://') &&
   (SUPABASE_ANON_KEY.startsWith('sb_publishable_') || SUPABASE_ANON_KEY.startsWith('eyJ'));
 const db = ready && window.supabase
