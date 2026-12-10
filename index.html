@@ -8,13 +8,14 @@
 <section id="game" class="panel hidden"><div class="top"><div><b id="counter">ข้อ 1 / 10</b><div class="muted" id="source"></div></div><div class="timer" id="timer">10:00</div></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden"></div><h3>🏆 ตารางคะแนนสด</h3><div class="scores" id="gameScores"></div></section>
 <section id="result" class="panel hidden"><h2>🏁 จบภารกิจ!</h2><h3 id="winner"></h3><div class="scores" id="finalScores"></div><p class="muted">ทีมได้ 1 ธงต่อข้อ เมื่อสมาชิกคนแรกของทีมนั้นตอบถูก (สูงสุด 10 ธง/ทีม)</p></section><footer>ม.5–ม.6 · 3 ทีม · ทีมละไม่เกิน 30 คน · สูงสุด 90 คน · ใช้ได้ทั้ง Wi-Fi ส่วนตัวและสาธารณะ</footer></main><div id="toast"></div>
 <script>
+// Supabase Dashboard > Project Settings > API: ใช้ Project URL และ anon/public key เท่านั้น
 const SUPABASE_URL = 'https://xnvgjdbaottorhdugywx.supabase.co';
+// Supabase Publishable key (sb_publishable_) — public client key, not service_role.
 const SUPABASE_ANON_KEY = 'sb_publishable_zHlOpHCujHMcUIwhlDyhEA_IN7eH1dW';
-const ready =
-  SUPABASE_URL.startsWith('https://') &&
-  SUPABASE_ANON_KEY.startsWith('sb_publishable_');
-const db = ready
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+const ready = SUPABASE_URL.startsWith('https://') &&
+  (SUPABASE_ANON_KEY.startsWith('sb_publishable_') || SUPABASE_ANON_KEY.startsWith('eyJ'));
+const db = ready && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 const Q=[
 ['มีเพจปลอมเลียนแบบร้านค้าออนไลน์ หลอกให้ประชาชนโอนเงิน เข้าข่ายข้อใด?', ['นำเข้าข้อมูลปลอม/เท็จโดยทุจริตหรือหลอกลวง','หมิ่นประมาททั่วไป','ละเมิดสิทธินักแสดง','ใช้โปรแกรมคอมพิวเตอร์'],0,'มาตรา 14 (1) ครอบคลุมข้อมูลปลอมหรือเท็จที่ทำโดยทุจริตหรือหลอกลวงและน่าจะเกิดความเสียหายแก่ประชาชน',9],
@@ -35,5 +36,5 @@ async function enterLobby(title){$('setup').classList.add('hidden');$('lobby').c
 async function board(){try{let d=await rpc('get_scoreboard',{p_code:room});['lobbyScores','gameScores','finalScores'].forEach(id=>renderScores(d,$(id)))}catch(e){console.log(e)}}function renderScores(d,el){if(!el)return;let rows=['GenA','GenB','GenC'].map(t=>d.find(x=>x.team===t)||{team:t,score:0,players:0});el.innerHTML=rows.map(x=>`<div class="score ${x.team.toLowerCase()}">${{GenA:'🦊',GenB:'🐼',GenC:'🐸'}[x.team]} <b>${x.team}</b><strong>${x.score}</strong><small>${x.players} คน</small></div>`).join('')}
 async function roomState(){try{let r=await rpc('get_room_state',{p_code:room});if(!r)return;if(r.status==='playing'&&state!=='playing'){state='playing';endAt=new Date(r.ends_at).getTime();$('lobby').classList.add('hidden');$('game').classList.remove('hidden');renderQ();timer()}if(r.status==='finished'&&state!=='finished')finish()}catch(e){console.log(e)}}async function startGame(){try{await rpc('start_game',{p_code:room,p_host_secret:hostKey||localStorage.getItem('ds_host_'+room),p_duration:Math.min(600,Number($('duration').value))});await roomState()}catch(e){toast(e.message)}}
 function renderQ(){if(qidx>=10)return finish();let q=Q[qidx];$('counter').textContent=`ข้อ ${qidx+1} / 10`;$('source').textContent='อ้างอิงเอกสาร หน้า '+q[4];$('question').textContent=q[0];$('feedback').classList.add('hidden');$('answers').innerHTML=q[1].map((a,i)=>`<button onclick="answer(${i})">${'ABCD'[i]}. ${a}</button>`).join('');if(answered.has(qidx))$('answers').querySelectorAll('button').forEach(b=>b.disabled=true)}async function answer(i){if(host)return toast('ครูผู้ควบคุมไม่สามารถตอบแทนนักเรียน');if(answered.has(qidx))return;try{let r=await rpc('submit_game_answer',{p_code:room,p_player_id:pid,p_question_no:qidx+1,p_selected:i});answered.add(qidx);$('answers').querySelectorAll('button').forEach(b=>b.disabled=true);$('feedback').classList.remove('hidden');$('feedback').innerHTML=(r.is_correct?'✅ <b>ตอบถูก!</b> ':'💡 <b>ยังไม่ถูก</b> ')+Q[qidx][3];await board();setTimeout(()=>{qidx++;renderQ()},1800)}catch(e){toast(e.message)}}function timer(){clearInterval(tick);tick=setInterval(async()=>{let left=Math.max(0,Math.ceil((endAt-Date.now())/1000));$('timer').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(!left){clearInterval(tick);if(host){try{await rpc('finish_game',{p_code:room,p_host_secret:hostKey||localStorage.getItem('ds_host_'+room)})}catch(e){}}finish()}},350)}async function finish(){if(state==='finished')return;state='finished';clearInterval(tick);$('game').classList.add('hidden');$('lobby').classList.add('hidden');$('result').classList.remove('hidden');await board();let d=await rpc('get_scoreboard',{p_code:room});d.sort((a,b)=>b.score-a.score);$('winner').textContent=d[0].score===d[1].score?'🤝 คะแนนเสมอกัน!':'🏆 ทีมชนะ: '+d[0].team}
-if(!ready)$('config').classList.remove('hidden');else $('config').classList.add('hidden');mode('teacher');
+if(!ready || !db){$('config').classList.remove('hidden');$('config').textContent='ยังไม่ได้ตั้งค่า Supabase หรือโหลดไลบรารีไม่สำเร็จ กรุณาตรวจ SUPABASE_URL, Publishable key และการโหลด supabase-js';}else $('config').classList.add('hidden');mode('teacher');
 </script></body></html>
